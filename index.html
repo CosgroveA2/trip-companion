@@ -30,7 +30,6 @@
       padding-bottom: 84px;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -82,7 +81,6 @@
     .spinning { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Main list */
     main {
       padding: 14px 14px 20px;
       max-width: 640px;
@@ -183,7 +181,49 @@
       white-space: pre-wrap;
     }
 
-    /* FAB */
+    .avatar-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid #e6f2f5;
+      background: #f0f4f8;
+    }
+
+    .place-thumb {
+      width: 100%;
+      height: 156px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #f0f4f8;
+      display: block;
+    }
+
+    .photo-picker-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .photo-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .upload-status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     .fab {
       position: fixed;
       right: 18px;
@@ -204,7 +244,6 @@
       justify-content: center;
     }
 
-    /* Bottom nav */
     nav {
       position: fixed;
       bottom: 0;
@@ -238,7 +277,6 @@
 
     nav .nav-icon { font-size: 1.2rem; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -318,7 +356,6 @@
       margin-bottom: 12px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 82px;
@@ -345,8 +382,8 @@
       <div class="sync-status" id="syncStatus">Loading cache...</div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" id="syncBtn" title="Sync with Google Sheet" onclick="fetchFromSheet(true)">🔄</button>
-      <button class="icon-btn" title="Settings & Backup" onclick="openSettings()">⚙️</button>
+      <button class="icon-btn" id="syncBtn" title="Sync with Google Sheet" onclick="fetchFromSheet(true)">&#x1F504;</button>
+      <button class="icon-btn" title="Settings & Backup" onclick="openSettings()">&#x2699;&#xFE0F;</button>
     </div>
   </header>
 
@@ -356,20 +393,19 @@
 
   <nav>
     <button data-tab="Itinerary" class="active" onclick="switchTab('Itinerary')">
-      <span class="nav-icon">🗓️</span>Itinerary
+      <span class="nav-icon">&#x1F5D3;&#xFE0F;</span>Itinerary
     </button>
     <button data-tab="Contacts" onclick="switchTab('Contacts')">
-      <span class="nav-icon">📇</span>Contacts
+      <span class="nav-icon">&#x1F4C7;</span>Contacts
     </button>
     <button data-tab="Restaurants" onclick="switchTab('Restaurants')">
-      <span class="nav-icon">🍽️</span>Dining
+      <span class="nav-icon">&#x1F37D;&#xFE0F;</span>Dining
     </button>
     <button data-tab="Places" onclick="switchTab('Places')">
-      <span class="nav-icon">📍</span>Places
+      <span class="nav-icon">&#x1F4CD;</span>Places
     </button>
   </nav>
 
-  <!-- Add/Edit Modal -->
   <div class="modal-backdrop" id="editorModal">
     <div class="modal">
       <h2 id="editorTitle">Add Item</h2>
@@ -384,10 +420,9 @@
     </div>
   </div>
 
-  <!-- Settings / Backup Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h2>Sync & Backup</h2>
+      <h2>Sync &amp; Backup</h2>
       <div class="settings-box">
         <strong>Connected Google Sheet API:</strong><br/>
         <span id="apiUrlDisplay"></span>
@@ -406,14 +441,14 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyJ3SIyW1ytvaEOjE3nUcz3WCdS3V7HlsVjqzRNtSNgBNSIsCS2kQ5o_VWH6GJlTkfK/exec";
-    const STORAGE_KEY = "gulfport_trip_companion_v3";
-    const SCHEMA_VERSION = 3;
+    const STORAGE_KEY = "gulfport_trip_companion_v4";
+    const SCHEMA_VERSION = 4;
 
     const SCHEMAS = {
       Itinerary: ["Date", "Time", "Title", "Confirmation", "Location", "Notes"],
-      Contacts: ["Name", "Role", "Phone", "Address", "Notes"],
-      Restaurants: ["Name", "Cuisine", "Price", "Address", "Reservation", "Notes"],
-      Places: ["Name", "Category", "Address", "Hours", "Notes"]
+      Contacts: ["Name", "Role", "Phone", "Address", "ImageURL", "Notes"],
+      Restaurants: ["Name", "Cuisine", "Price", "Address", "Reservation", "ImageURL", "Notes"],
+      Places: ["Name", "Category", "Address", "Hours", "ImageURL", "Notes"]
     };
 
     const SEED_DATA = {
@@ -424,16 +459,15 @@
         { ID: "4", Date: "2027-01-29", Time: "06:16 PM – 09:00 PM", Title: "Delta Flight 1243: TPA to DTW", Confirmation: "GQXB3R", Location: "TPA to DTW", Notes: "Delta Comfort Classic (S). Keith G. Orr (Seat 12C), Martin H. Contreras (Seat 12D)" }
       ],
       Contacts: [
-        { ID: "1", Name: "Peninsula Bed & Cocktails", Role: "Lodging", Phone: "(727) 346-9800", Address: "2937 Beach Boulevard, Gulfport, FL 33707", Notes: "No front desk; access code sent via email 24h prior." }
+        { ID: "1", Name: "Peninsula Bed & Cocktails", Role: "Lodging", Phone: "(727) 346-9800", Address: "2937 Beach Boulevard, Gulfport, FL 33707", ImageURL: "", Notes: "No front desk; access code sent via email 24h prior." }
       ],
       Restaurants: [
-        { ID: "1", Name: "Mademoiselle Paris", Cuisine: "French", Price: "$$", Address: "Gulfport, FL", Reservation: "No", Notes: "Visited previously in March 2026" },
-        { ID: "2", Name: "Sushi Rock Grill", Cuisine: "Sushi", Price: "$$", Address: "St. Petersburg / Gulfport area", Reservation: "No", Notes: "Visited previously in March 2026" }
+        { ID: "1", Name: "Mademoiselle Paris", Cuisine: "French", Price: "$$", Address: "Gulfport, FL", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" },
+        { ID: "2", Name: "Sushi Rock Grill", Cuisine: "Sushi", Price: "$$", Address: "St. Petersburg / Gulfport area", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" }
       ],
       Places: []
     };
 
-    // --- Date & Time Normalization Layer ---
     const EPOCH_1899_RE = /(?:Sat\s+Dec\s+30\s+1899|1899-12-30)/i;
     const TZ_SUFFIX_RE = /\s*(?:GMT[+-]\d{4}|UTC[+-]\d{1,2})\s*(?:\([^)]*\))?$/i;
 
@@ -476,14 +510,11 @@
     function normalizeDateDisplay(raw) {
       const s = String(raw ?? "").trim();
       if (!s || isEpoch1899(s)) return "";
-
       const iso = parseIsoDateParts(s);
       if (iso) return formatDateShort(iso);
-
       const cleaned = s.replace(TZ_SUFFIX_RE, "").trim();
       const parsed = new Date(cleaned);
       if (!Number.isNaN(parsed.getTime())) {
-        // Guard against midnight UTC shifting local calendar day on YYYY-MM-DD strings
         if (/^\d{4}-\d{2}-\d{2}T00:00:00(?:\.000)?Z$/i.test(s)) {
           return formatDateShort(new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()));
         }
@@ -511,14 +542,10 @@
     function normalizeTimeDisplay(raw) {
       const s = String(raw ?? "").trim();
       if (!s) return "";
-
-      // Preserve explicit time ranges like "08:40 AM – 11:41 AM"
-      const rangeParts = s.split(/\s*[–-]\s*/);
+      const rangeParts = s.split(/\s*[\u2013-]\s*/);
       if (rangeParts.length === 2 && /[AP]M/i.test(rangeParts[0]) && /[AP]M/i.test(rangeParts[1])) {
         return `${normalizeTimeDisplay(rangeParts[0])} – ${normalizeTimeDisplay(rangeParts[1])}`;
       }
-
-      // Match 24h HH:MM or HH:MM:SS (including inside 1899-12-30 / Sat Dec 30 1899 strings)
       const clockMatch = /(?:^|[\sT])(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?/i.exec(s);
       if (clockMatch) {
         let h = Number(clockMatch[1]);
@@ -526,35 +553,41 @@
         const mer = (clockMatch[4] || "").toUpperCase();
         if (mer === "PM" && h < 12) h += 12;
         if (mer === "AM" && h === 12) h = 0;
-        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
-          return formatClock(h, m);
-        }
+        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) return formatClock(h, m);
       }
-
       const cleaned = s.replace(TZ_SUFFIX_RE, "").trim();
       if (isEpoch1899(cleaned)) return "";
       return cleaned;
     }
 
+    function extractDriveId(url) {
+      const s = String(url ?? "").trim();
+      if (!s) return "";
+      const m1 = /[?&]id=([a-zA-Z0-9_-]+)/.exec(s);
+      if (m1 && s.includes("drive.google.com")) return m1[1];
+      const m2 = /\/file\/d\/([a-zA-Z0-9_-]+)/.exec(s);
+      if (m2) return m2[1];
+      return "";
+    }
+
+    function normalizeImageUrl(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) return "";
+      const driveId = extractDriveId(s);
+      if (driveId) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w600`;
+      if (/^(https?:\/\/|\.\/|data:image\/)/i.test(s)) return s;
+      return "";
+    }
+
     function normalizeRecord(tab, rawItem) {
       const item = Object.assign({}, rawItem);
       const rawSnapshot = Object.assign({}, rawItem);
-
       if (tab === "Itinerary") {
-        // Recover a time if Date accidentally held an 1899 epoch timestamp
-        if (isEpoch1899(item.Date) && !item.Time) {
-          item.Time = normalizeTimeDisplay(item.Date);
-        }
+        if (isEpoch1899(item.Date) && !item.Time) item.Time = normalizeTimeDisplay(item.Date);
         item.Date = normalizeDateDisplay(item.Date);
         item.Time = normalizeTimeDisplay(item.Time);
       }
-
-      // Store raw values non-enumerably or separately in memory for safe write-back
-      Object.defineProperty(item, "_raw", {
-        value: rawSnapshot,
-        enumerable: false,
-        writable: true
-      });
+      Object.defineProperty(item, "_raw", { value: rawSnapshot, enumerable: false, writable: true });
       return item;
     }
 
@@ -587,10 +620,7 @@
 
     function saveLocalData() {
       try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: tripData })
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: tripData }));
       } catch (e) {}
     }
 
@@ -643,6 +673,7 @@
       }
 
       container.innerHTML = items.map(item => {
+        const imgUrl = normalizeImageUrl(item.ImageURL);
         let html = `<div class="card"><div class="card-top"><div>`;
 
         if (activeTab === "Itinerary") {
@@ -652,9 +683,16 @@
           if (dateLabel) html += `<span class="badge">${escapeHtml(dateLabel)}</span>`;
           if (timeLabel) html += `<span class="badge">${escapeHtml(timeLabel)}</span>`;
         } else if (activeTab === "Contacts") {
+          if (imgUrl) {
+            html += `<div style="display:flex;align-items:center;gap:10px;">`;
+            html += `<img class="avatar-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.Name)}" loading="lazy" onerror="this.style.display='none'" />`;
+            html += `<div>`;
+          }
           html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
           if (item.Role) html += `<span class="badge">${escapeHtml(item.Role)}</span>`;
+          if (imgUrl) html += `</div></div>`;
         } else if (activeTab === "Restaurants") {
+          if (imgUrl) html += `<img class="place-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.Name)}" loading="lazy" onerror="this.style.display='none'" />`;
           html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
           if (item.Cuisine) html += `<span class="badge">${escapeHtml(item.Cuisine)}</span>`;
           if (item.Price) html += `<span class="badge">${escapeHtml(item.Price)}</span>`;
@@ -662,6 +700,7 @@
             html += `<span class="badge">Res: ${escapeHtml(item.Reservation)}</span>`;
           }
         } else {
+          if (imgUrl) html += `<img class="place-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.Name)}" loading="lazy" onerror="this.style.display='none'" />`;
           html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
           if (item.Category) html += `<span class="badge">${escapeHtml(item.Category)}</span>`;
         }
@@ -669,36 +708,19 @@
         html += `</div><button class="edit-btn" onclick="openEditor('${escapeHtml(item.ID)}')">Edit</button></div>`;
 
         if (activeTab === "Itinerary") {
-          if (item.Confirmation) {
-            html += `<div class="meta-row"><span class="meta-label">Conf #:</span><span class="copy-pill" onclick="copyText('${escapeHtml(item.Confirmation)}')">${escapeHtml(item.Confirmation)}</span></div>`;
-          }
-          if (item.Location) {
-            html += `<div class="meta-row"><span class="meta-label">Location:</span><a class="action-link" href="${mapsLink(item.Location)}" target="_blank" rel="noopener">${escapeHtml(item.Location)}</a></div>`;
-          }
+          if (item.Confirmation) html += `<div class="meta-row"><span class="meta-label">Conf #:</span><span class="copy-pill" onclick="copyText('${escapeHtml(item.Confirmation)}')">${escapeHtml(item.Confirmation)}</span></div>`;
+          if (item.Location) html += `<div class="meta-row"><span class="meta-label">Location:</span><a class="action-link" href="${mapsLink(item.Location)}" target="_blank" rel="noopener">${escapeHtml(item.Location)}</a></div>`;
         } else if (activeTab === "Contacts") {
-          if (item.Phone) {
-            html += `<div class="meta-row"><span class="meta-label">Phone:</span><a class="action-link" href="tel:${encodeURIComponent(item.Phone)}">${escapeHtml(item.Phone)}</a></div>`;
-          }
-          if (item.Address) {
-            html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
-          }
+          if (item.Phone) html += `<div class="meta-row"><span class="meta-label">Phone:</span><a class="action-link" href="tel:${encodeURIComponent(item.Phone)}">${escapeHtml(item.Phone)}</a></div>`;
+          if (item.Address) html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
         } else if (activeTab === "Restaurants") {
-          if (item.Address) {
-            html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
-          }
+          if (item.Address) html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
         } else if (activeTab === "Places") {
-          if (item.Hours) {
-            html += `<div class="meta-row"><span class="meta-label">Hours:</span>${escapeHtml(item.Hours)}</div>`;
-          }
-          if (item.Address) {
-            html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
-          }
+          if (item.Hours) html += `<div class="meta-row"><span class="meta-label">Hours:</span>${escapeHtml(item.Hours)}</div>`;
+          if (item.Address) html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
         }
 
-        if (item.Notes) {
-          html += `<div class="notes">${escapeHtml(item.Notes)}</div>`;
-        }
-
+        if (item.Notes) html += `<div class="notes">${escapeHtml(item.Notes)}</div>`;
         html += `</div>`;
         return html;
       }).join("");
@@ -760,9 +782,21 @@
         let val = existing ? (existing[f] ?? "") : "";
         if (activeTab === "Itinerary" && f === "Date") val = normalizeDateInput(val);
         if (activeTab === "Itinerary" && f === "Time") val = normalizeTimeDisplay(val);
-        if (f === "Notes") {
-          return `<div class="field"><label>${f}</label><textarea name="${f}">${escapeHtml(val)}</textarea></div>`;
+        if (f === "ImageURL") {
+          const previewSrc = normalizeImageUrl(val);
+          return `
+            <div class="field">
+              <label>Photo (from phone or URL)</label>
+              <input type="text" name="ImageURL" id="imageUrlInput" value="${escapeHtml(val)}" placeholder="Paste URL or pick a photo below" oninput="updatePhotoPreview()" />
+              <div class="photo-picker-row">
+                <img id="photoPreview" class="photo-preview" src="${escapeHtml(previewSrc)}" alt="Preview" style="${previewSrc ? "" : "display:none;"}" onerror="this.style.display='none'" />
+                <button type="button" class="btn btn-secondary" style="flex:0 0 auto;padding:9px 12px;font-size:0.86rem;" onclick="document.getElementById('photoFileInput').click()">Choose Photo</button>
+                <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" />
+              </div>
+              <div class="upload-status" id="photoUploadStatus">Photos auto-resize to ~600px and upload to Google Drive.</div>
+            </div>`;
         }
+        if (f === "Notes") return `<div class="field"><label>${f}</label><textarea name="${f}">${escapeHtml(val)}</textarea></div>`;
         return `<div class="field"><label>${f}</label><input type="text" name="${f}" value="${escapeHtml(val)}" /></div>`;
       }).join("");
 
@@ -774,6 +808,91 @@
       editingId = null;
     }
 
+    function updatePhotoPreview() {
+      const input = document.getElementById("imageUrlInput");
+      const preview = document.getElementById("photoPreview");
+      if (!input || !preview) return;
+      const url = normalizeImageUrl(input.value);
+      if (url) {
+        preview.src = url;
+        preview.style.display = "block";
+      } else {
+        preview.style.display = "none";
+      }
+    }
+
+    function compressImageToDataUrl(file, maxDim = 600, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("photoUploadStatus");
+      const inputEl = document.getElementById("imageUrlInput");
+      const previewEl = document.getElementById("photoPreview");
+      try {
+        if (statusEl) statusEl.textContent = "Resizing photo...";
+        const dataUrl = await compressImageToDataUrl(file, 600, 0.78);
+        if (previewEl) {
+          previewEl.src = dataUrl;
+          previewEl.style.display = "block";
+        }
+        const base64Data = dataUrl.split(",")[1] || "";
+        const baseName = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
+        if (statusEl) statusEl.textContent = "Uploading to Google Drive...";
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadImage",
+            fileName: baseName,
+            mimeType: "image/jpeg",
+            base64Data
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.imageUrl) {
+          if (inputEl) inputEl.value = data.imageUrl;
+          if (statusEl) statusEl.textContent = "Uploaded to Drive! Tap Save to keep.";
+          showToast("Photo uploaded!");
+        } else {
+          if (statusEl) statusEl.textContent = "Upload failed; check Apps Script deployment.";
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Could not upload right now; paste a URL or try again.";
+      } finally {
+        event.target.value = "";
+      }
+    }
+
     async function saveItem(e) {
       e.preventDefault();
       const formData = new FormData(e.target);
@@ -783,18 +902,13 @@
 
       const item = { ID: editingId || String(Date.now()) };
       SCHEMAS[activeTab].forEach(f => {
-        item[f] = formData.get(f).trim();
+        item[f] = (formData.get(f) || "").trim();
       });
 
-      // Write-back guard: preserve raw Sheet value if the user didn't change a normalized field
       const payloadItem = Object.assign({}, item);
       if (activeTab === "Itinerary") {
-        if (existing && item.Date === normalizeDateInput(existing.Date) && rawPrev.Date !== undefined) {
-          payloadItem.Date = rawPrev.Date;
-        }
-        if (existing && item.Time === normalizeTimeDisplay(existing.Time) && rawPrev.Time !== undefined) {
-          payloadItem.Time = rawPrev.Time;
-        }
+        if (existing && item.Date === normalizeDateInput(existing.Date) && rawPrev.Date !== undefined) payloadItem.Date = rawPrev.Date;
+        if (existing && item.Time === normalizeTimeDisplay(existing.Time) && rawPrev.Time !== undefined) payloadItem.Time = rawPrev.Time;
       }
 
       const normalizedItem = normalizeRecord(activeTab, item);
@@ -828,13 +942,8 @@
       await postToSheet(activeTab, "delete", item);
     }
 
-    function openSettings() {
-      document.getElementById("settingsModal").classList.add("open");
-    }
-
-    function closeSettings() {
-      document.getElementById("settingsModal").classList.remove("open");
-    }
+    function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
 
     function exportJSON() {
       const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: tripData }, null, 2)], { type: "application/json" });
@@ -866,7 +975,6 @@
       reader.readAsText(file);
     }
 
-    // Guarded initial render + live sync
     try {
       tripData = loadLocalData();
       render();
@@ -878,7 +986,6 @@
     }
     fetchFromSheet(false).catch(() => setStatus("Offline cache"));
 
-    // Register Service Worker for offline PWA support
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
