@@ -542,7 +542,7 @@
     function normalizeTimeDisplay(raw) {
       const s = String(raw ?? "").trim();
       if (!s) return "";
-      const rangeParts = s.split(/\s*[\u2013-]\s*/);
+      const rangeParts = s.split(/\s*[–-]\s*/);
       if (rangeParts.length === 2 && /[AP]M/i.test(rangeParts[0]) && /[AP]M/i.test(rangeParts[1])) {
         return `${normalizeTimeDisplay(rangeParts[0])} – ${normalizeTimeDisplay(rangeParts[1])}`;
       }
@@ -878,16 +878,24 @@
             base64Data
           })
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error("Non-JSON response: " + rawText.slice(0, 120));
+        }
         if (data && data.ok && data.imageUrl) {
           if (inputEl) inputEl.value = data.imageUrl;
           if (statusEl) statusEl.textContent = "Uploaded to Drive! Tap Save to keep.";
           showToast("Photo uploaded!");
         } else {
-          if (statusEl) statusEl.textContent = "Upload failed; check Apps Script deployment.";
+          throw new Error((data && data.error) || "Upload rejected");
         }
       } catch (err) {
-        if (statusEl) statusEl.textContent = "Could not upload right now; paste a URL or try again.";
+        if (statusEl) {
+          statusEl.textContent = "Upload failed: " + (err && err.message ? err.message : String(err));
+        }
       } finally {
         event.target.value = "";
       }
