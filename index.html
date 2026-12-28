@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gulfport, FL Trip Companion</title>
+  <meta name="theme-color" content="#0f4c5c" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-light: #1b6b7d;
+      --accent: #e07a5f;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --border: #d9e2ec;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(15, 76, 92, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .sync-status {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active { background: rgba(255, 255, 255, 0.28); }
+    .spinning { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Main list */
+    main {
+      padding: 14px 14px 20px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(217, 226, 236, 0.7);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+      margin: 0 0 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e6f2f5;
+      color: var(--primary);
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+
+    .edit-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .meta-row {
+      font-size: 0.88rem;
+      color: var(--text);
+      margin: 5px 0;
+      line-height: 1.38;
+    }
+
+    .meta-label {
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .copy-pill {
+      display: inline-block;
+      background: #f0f4f8;
+      border: 1px dashed #9fb3c8;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    a.action-link {
+      color: var(--primary-light);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .notes {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid #edf2f7;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 76px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-size: 1.8rem;
+      line-height: 1;
+      box-shadow: 0 4px 12px rgba(224, 122, 95, 0.45);
+      cursor: pointer;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Bottom nav */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 62px;
+      z-index: 20;
+    }
+
+    nav button {
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    nav button.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    nav .nav-icon { font-size: 1.2rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 640px;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 24px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .field textarea { min-height: 76px; resize: vertical; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #edf2f7; color: var(--text); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; flex: 0 0 auto; }
+
+    .settings-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2933;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <h1>Gulfport, FL Trip</h1>
+      <div class="sync-status" id="syncStatus">Loading cache...</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="syncBtn" title="Sync with Google Sheet" onclick="fetchFromSheet(true)">🔄</button>
+      <button class="icon-btn" title="Settings & Backup" onclick="openSettings()">⚙️</button>
+    </div>
+  </header>
+
+  <main id="content"></main>
+
+  <button class="fab" title="Add Item" onclick="openEditor(null)">+</button>
+
+  <nav>
+    <button data-tab="Itinerary" class="active" onclick="switchTab('Itinerary')">
+      <span class="nav-icon">🗓️</span>Itinerary
+    </button>
+    <button data-tab="Contacts" onclick="switchTab('Contacts')">
+      <span class="nav-icon">📇</span>Contacts
+    </button>
+    <button data-tab="Restaurants" onclick="switchTab('Restaurants')">
+      <span class="nav-icon">🍽️</span>Dining
+    </button>
+    <button data-tab="Places" onclick="switchTab('Places')">
+      <span class="nav-icon">📍</span>Places
+    </button>
+  </nav>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <h2 id="editorTitle">Add Item</h2>
+      <form id="editorForm" onsubmit="saveItem(event)">
+        <div id="editorFields"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="deleteBtn" onclick="deleteCurrentItem()" style="display:none;">Delete</button>
+          <button type="button" class="btn btn-secondary" onclick="closeEditor()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings / Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>Sync & Backup</h2>
+      <div class="settings-box">
+        <strong>Connected Google Sheet API:</strong><br/>
+        <span id="apiUrlDisplay"></span>
+      </div>
+      <div class="modal-actions" style="flex-direction: column;">
+        <button class="btn btn-primary" onclick="fetchFromSheet(true); closeSettings();">Sync Now from Google Sheet</button>
+        <button class="btn btn-secondary" onclick="exportJSON()">Export Backup (.json)</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Import Backup (.json)</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+        <button class="btn btn-secondary" onclick="closeSettings()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyJ3SIyW1ytvaEOjE3nUcz3WCdS3V7HlsVjqzRNtSNgBNSIsCS2kQ5o_VWH6GJlTkfK/exec";
+    const STORAGE_KEY = "gulfport_trip_companion_v3";
+    const SCHEMA_VERSION = 3;
+
+    const SCHEMAS = {
+      Itinerary: ["Date", "Time", "Title", "Confirmation", "Location", "Notes"],
+      Contacts: ["Name", "Role", "Phone", "Address", "Notes"],
+      Restaurants: ["Name", "Cuisine", "Price", "Address", "Reservation", "Notes"],
+      Places: ["Name", "Category", "Address", "Hours", "Notes"]
+    };
+
+    const SEED_DATA = {
+      Itinerary: [
+        { ID: "1", Date: "2027-01-26", Time: "08:40 AM – 11:41 AM", Title: "Delta Flight 1897: DTW to TPA", Confirmation: "GQXB3R", Location: "DTW to TPA", Notes: "Delta Main Classic (N). Keith G. Orr (Seat 22C), Martin H. Contreras (Seat 22D)" },
+        { ID: "2", Date: "2027-01-26", Time: "03:00 PM", Title: "Check-In: Peninsula Bed & Cocktails", Confirmation: "73618149895842", Location: "2937 Beach Boulevard, Gulfport, FL 33707", Notes: "Deluxe Queen Room (Non Smoking), 2 adults. No front desk; complete online registration before arrival. Access code emailed within 24h prior." },
+        { ID: "3", Date: "2027-01-29", Time: "11:00 AM", Title: "Check-Out: Peninsula Bed & Cocktails", Confirmation: "73618149895842", Location: "2937 Beach Boulevard, Gulfport, FL 33707", Notes: "Check-out time is 11:00 AM." },
+        { ID: "4", Date: "2027-01-29", Time: "06:16 PM – 09:00 PM", Title: "Delta Flight 1243: TPA to DTW", Confirmation: "GQXB3R", Location: "TPA to DTW", Notes: "Delta Comfort Classic (S). Keith G. Orr (Seat 12C), Martin H. Contreras (Seat 12D)" }
+      ],
+      Contacts: [
+        { ID: "1", Name: "Peninsula Bed & Cocktails", Role: "Lodging", Phone: "(727) 346-9800", Address: "2937 Beach Boulevard, Gulfport, FL 33707", Notes: "No front desk; access code sent via email 24h prior." }
+      ],
+      Restaurants: [
+        { ID: "1", Name: "Mademoiselle Paris", Cuisine: "French", Price: "$$", Address: "Gulfport, FL", Reservation: "No", Notes: "Visited previously in March 2026" },
+        { ID: "2", Name: "Sushi Rock Grill", Cuisine: "Sushi", Price: "$$", Address: "St. Petersburg / Gulfport area", Reservation: "No", Notes: "Visited previously in March 2026" }
+      ],
+      Places: []
+    };
+
+    // --- Date & Time Normalization Layer ---
+    const EPOCH_1899_RE = /(?:Sat\s+Dec\s+30\s+1899|1899-12-30)/i;
+    const TZ_SUFFIX_RE = /\s*(?:GMT[+-]\d{4}|UTC[+-]\d{1,2})\s*(?:\([^)]*\))?$/i;
+
+    function isEpoch1899(val) {
+      return EPOCH_1899_RE.test(String(val ?? "").trim());
+    }
+
+    function parseIsoDateParts(str) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    function formatDateShort(dateObj) {
+      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return "";
+      return dateObj.toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function toIsoDate(dateObj) {
+      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return "";
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatClock(hours, minutes) {
+      const h = Number(hours);
+      const min = String(Number(minutes)).padStart(2, "0");
+      const suffix = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${min} ${suffix}`;
+    }
+
+    function normalizeDateDisplay(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s || isEpoch1899(s)) return "";
+
+      const iso = parseIsoDateParts(s);
+      if (iso) return formatDateShort(iso);
+
+      const cleaned = s.replace(TZ_SUFFIX_RE, "").trim();
+      const parsed = new Date(cleaned);
+      if (!Number.isNaN(parsed.getTime())) {
+        // Guard against midnight UTC shifting local calendar day on YYYY-MM-DD strings
+        if (/^\d{4}-\d{2}-\d{2}T00:00:00(?:\.000)?Z$/i.test(s)) {
+          return formatDateShort(new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()));
+        }
+        return formatDateShort(parsed);
+      }
+      return cleaned;
+    }
+
+    function normalizeDateInput(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s || isEpoch1899(s)) return "";
+      const iso = parseIsoDateParts(s);
+      if (iso) return s;
+      const cleaned = s.replace(TZ_SUFFIX_RE, "").trim();
+      const parsed = new Date(cleaned);
+      if (!Number.isNaN(parsed.getTime())) {
+        if (/^\d{4}-\d{2}-\d{2}T00:00:00(?:\.000)?Z$/i.test(s)) {
+          return toIsoDate(new Date(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()));
+        }
+        return toIsoDate(parsed);
+      }
+      return s;
+    }
+
+    function normalizeTimeDisplay(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) return "";
+
+      // Preserve explicit time ranges like "08:40 AM – 11:41 AM"
+      const rangeParts = s.split(/\s*[–-]\s*/);
+      if (rangeParts.length === 2 && /[AP]M/i.test(rangeParts[0]) && /[AP]M/i.test(rangeParts[1])) {
+        return `${normalizeTimeDisplay(rangeParts[0])} – ${normalizeTimeDisplay(rangeParts[1])}`;
+      }
+
+      // Match 24h HH:MM or HH:MM:SS (including inside 1899-12-30 / Sat Dec 30 1899 strings)
+      const clockMatch = /(?:^|[\sT])(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?/i.exec(s);
+      if (clockMatch) {
+        let h = Number(clockMatch[1]);
+        const m = Number(clockMatch[2]);
+        const mer = (clockMatch[4] || "").toUpperCase();
+        if (mer === "PM" && h < 12) h += 12;
+        if (mer === "AM" && h === 12) h = 0;
+        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+          return formatClock(h, m);
+        }
+      }
+
+      const cleaned = s.replace(TZ_SUFFIX_RE, "").trim();
+      if (isEpoch1899(cleaned)) return "";
+      return cleaned;
+    }
+
+    function normalizeRecord(tab, rawItem) {
+      const item = Object.assign({}, rawItem);
+      const rawSnapshot = Object.assign({}, rawItem);
+
+      if (tab === "Itinerary") {
+        // Recover a time if Date accidentally held an 1899 epoch timestamp
+        if (isEpoch1899(item.Date) && !item.Time) {
+          item.Time = normalizeTimeDisplay(item.Date);
+        }
+        item.Date = normalizeDateDisplay(item.Date);
+        item.Time = normalizeTimeDisplay(item.Time);
+      }
+
+      // Store raw values non-enumerably or separately in memory for safe write-back
+      Object.defineProperty(item, "_raw", {
+        value: rawSnapshot,
+        enumerable: false,
+        writable: true
+      });
+      return item;
+    }
+
+    function normalizeDataset(dataset) {
+      const out = {};
+      ["Itinerary", "Contacts", "Restaurants", "Places"].forEach(tab => {
+        const list = Array.isArray(dataset[tab]) ? dataset[tab] : [];
+        out[tab] = list.map(row => normalizeRecord(tab, row));
+      });
+      return out;
+    }
+
+    let activeTab = "Itinerary";
+    let editingId = null;
+    let tripData = loadLocalData();
+
+    document.getElementById("apiUrlDisplay").textContent = API_URL;
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const payload = parsed && parsed.data ? parsed.data : parsed;
+          return normalizeDataset(payload);
+        }
+      } catch (e) {}
+      return normalizeDataset(JSON.parse(JSON.stringify(SEED_DATA)));
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: tripData })
+        );
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function setStatus(text) {
+      document.getElementById("syncStatus").textContent = text;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copied: " + text));
+      } else {
+        showToast("Code: " + text);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function mapsLink(address) {
+      return `https://maps.google.com/?q=${encodeURIComponent(address)}`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll("nav button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function render() {
+      const container = document.getElementById("content");
+      const items = tripData[activeTab] || [];
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-state">No ${activeTab.toLowerCase()} yet.<br/>Tap <strong>+</strong> to add one.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        let html = `<div class="card"><div class="card-top"><div>`;
+
+        if (activeTab === "Itinerary") {
+          const dateLabel = normalizeDateDisplay(item.Date);
+          const timeLabel = normalizeTimeDisplay(item.Time);
+          html += `<h3 class="card-title">${escapeHtml(item.Title)}</h3>`;
+          if (dateLabel) html += `<span class="badge">${escapeHtml(dateLabel)}</span>`;
+          if (timeLabel) html += `<span class="badge">${escapeHtml(timeLabel)}</span>`;
+        } else if (activeTab === "Contacts") {
+          html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
+          if (item.Role) html += `<span class="badge">${escapeHtml(item.Role)}</span>`;
+        } else if (activeTab === "Restaurants") {
+          html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
+          if (item.Cuisine) html += `<span class="badge">${escapeHtml(item.Cuisine)}</span>`;
+          if (item.Price) html += `<span class="badge">${escapeHtml(item.Price)}</span>`;
+          if (item.Reservation && item.Reservation.toLowerCase() !== "no") {
+            html += `<span class="badge">Res: ${escapeHtml(item.Reservation)}</span>`;
+          }
+        } else {
+          html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
+          if (item.Category) html += `<span class="badge">${escapeHtml(item.Category)}</span>`;
+        }
+
+        html += `</div><button class="edit-btn" onclick="openEditor('${escapeHtml(item.ID)}')">Edit</button></div>`;
+
+        if (activeTab === "Itinerary") {
+          if (item.Confirmation) {
+            html += `<div class="meta-row"><span class="meta-label">Conf #:</span><span class="copy-pill" onclick="copyText('${escapeHtml(item.Confirmation)}')">${escapeHtml(item.Confirmation)}</span></div>`;
+          }
+          if (item.Location) {
+            html += `<div class="meta-row"><span class="meta-label">Location:</span><a class="action-link" href="${mapsLink(item.Location)}" target="_blank" rel="noopener">${escapeHtml(item.Location)}</a></div>`;
+          }
+        } else if (activeTab === "Contacts") {
+          if (item.Phone) {
+            html += `<div class="meta-row"><span class="meta-label">Phone:</span><a class="action-link" href="tel:${encodeURIComponent(item.Phone)}">${escapeHtml(item.Phone)}</a></div>`;
+          }
+          if (item.Address) {
+            html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
+          }
+        } else if (activeTab === "Restaurants") {
+          if (item.Address) {
+            html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
+          }
+        } else if (activeTab === "Places") {
+          if (item.Hours) {
+            html += `<div class="meta-row"><span class="meta-label">Hours:</span>${escapeHtml(item.Hours)}</div>`;
+          }
+          if (item.Address) {
+            html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
+          }
+        }
+
+        if (item.Notes) {
+          html += `<div class="notes">${escapeHtml(item.Notes)}</div>`;
+        }
+
+        html += `</div>`;
+        return html;
+      }).join("");
+    }
+
+    async function fetchFromSheet(manual = false) {
+      const btn = document.getElementById("syncBtn");
+      btn.classList.add("spinning");
+      setStatus("Syncing...");
+      try {
+        const res = await fetch(API_URL, { method: "GET" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        const normalized = normalizeDataset(remote);
+        ["Itinerary", "Contacts", "Restaurants", "Places"].forEach(tab => {
+          if (Array.isArray(remote[tab])) tripData[tab] = normalized[tab];
+        });
+        saveLocalData();
+        render();
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setStatus(`Synced at ${t}`);
+        if (manual) showToast("Synced with Google Sheet");
+      } catch (err) {
+        setStatus("Offline cache");
+        if (manual) showToast("Offline — showing saved copy");
+      } finally {
+        btn.classList.remove("spinning");
+      }
+    }
+
+    async function postToSheet(tab, action, item) {
+      setStatus("Saving...");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ tab, action, item })
+        });
+        const data = await res.json();
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setStatus(`Saved at ${t}`);
+        return data;
+      } catch (err) {
+        setStatus("Saved locally (offline)");
+        showToast("Saved locally; sync later");
+        return null;
+      }
+    }
+
+    function openEditor(id) {
+      editingId = id;
+      const fields = SCHEMAS[activeTab];
+      const existing = id ? (tripData[activeTab] || []).find(x => String(x.ID) === String(id)) : null;
+
+      document.getElementById("editorTitle").textContent = existing ? `Edit ${activeTab}` : `Add ${activeTab}`;
+      document.getElementById("deleteBtn").style.display = existing ? "inline-block" : "none";
+
+      document.getElementById("editorFields").innerHTML = fields.map(f => {
+        let val = existing ? (existing[f] ?? "") : "";
+        if (activeTab === "Itinerary" && f === "Date") val = normalizeDateInput(val);
+        if (activeTab === "Itinerary" && f === "Time") val = normalizeTimeDisplay(val);
+        if (f === "Notes") {
+          return `<div class="field"><label>${f}</label><textarea name="${f}">${escapeHtml(val)}</textarea></div>`;
+        }
+        return `<div class="field"><label>${f}</label><input type="text" name="${f}" value="${escapeHtml(val)}" /></div>`;
+      }).join("");
+
+      document.getElementById("editorModal").classList.add("open");
+    }
+
+    function closeEditor() {
+      document.getElementById("editorModal").classList.remove("open");
+      editingId = null;
+    }
+
+    async function saveItem(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const list = tripData[activeTab] || (tripData[activeTab] = []);
+      const existing = editingId ? list.find(x => String(x.ID) === String(editingId)) : null;
+      const rawPrev = (existing && existing._raw) ? existing._raw : {};
+
+      const item = { ID: editingId || String(Date.now()) };
+      SCHEMAS[activeTab].forEach(f => {
+        item[f] = formData.get(f).trim();
+      });
+
+      // Write-back guard: preserve raw Sheet value if the user didn't change a normalized field
+      const payloadItem = Object.assign({}, item);
+      if (activeTab === "Itinerary") {
+        if (existing && item.Date === normalizeDateInput(existing.Date) && rawPrev.Date !== undefined) {
+          payloadItem.Date = rawPrev.Date;
+        }
+        if (existing && item.Time === normalizeTimeDisplay(existing.Time) && rawPrev.Time !== undefined) {
+          payloadItem.Time = rawPrev.Time;
+        }
+      }
+
+      const normalizedItem = normalizeRecord(activeTab, item);
+      normalizedItem._raw = Object.assign({}, rawPrev, payloadItem);
+
+      let action = "add";
+      if (editingId) {
+        const idx = list.findIndex(x => String(x.ID) === String(editingId));
+        if (idx >= 0) list[idx] = normalizedItem;
+        action = "update";
+      } else {
+        list.push(normalizedItem);
+      }
+
+      saveLocalData();
+      render();
+      closeEditor();
+      showToast(action === "add" ? "Added!" : "Updated!");
+      await postToSheet(activeTab, action, payloadItem);
+    }
+
+    async function deleteCurrentItem() {
+      if (!editingId) return;
+      if (!confirm("Delete this item?")) return;
+      const item = { ID: editingId };
+      tripData[activeTab] = (tripData[activeTab] || []).filter(x => String(x.ID) !== String(editingId));
+      saveLocalData();
+      render();
+      closeEditor();
+      showToast("Deleted");
+      await postToSheet(activeTab, "delete", item);
+    }
+
+    function openSettings() {
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: tripData }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "gulfport-trip-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const payload = parsed && parsed.data ? parsed.data : parsed;
+          tripData = normalizeDataset(payload);
+          saveLocalData();
+          render();
+          closeSettings();
+          showToast("Backup imported!");
+        } catch (err) {
+          showToast("Invalid JSON file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Guarded initial render + live sync
+    try {
+      tripData = loadLocalData();
+      render();
+      setStatus("Cached (offline ready)");
+    } catch (e) {
+      tripData = normalizeDataset(JSON.parse(JSON.stringify(SEED_DATA)));
+      render();
+      setStatus("Seed data (cache reset)");
+    }
+    fetchFromSheet(false).catch(() => setStatus("Offline cache"));
+
+    // Register Service Worker for offline PWA support
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
