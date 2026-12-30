@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -28,6 +28,39 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 84px;
+    }
+
+    /* Splash Screen */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+    .splash-screen img {
+      width: 168px;
+      height: 168px;
+      border-radius: 28px;
+      object-fit: cover;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+    .splash-screen .splash-title {
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      opacity: 0.95;
+    }
+    .splash-screen.hide {
+      opacity: 0;
+      pointer-events: none;
     }
 
     header {
@@ -110,6 +143,12 @@
       gap: 8px;
     }
 
+    .card-header-flex {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
     .card-title {
       font-weight: 700;
       font-size: 1rem;
@@ -181,6 +220,21 @@
       white-space: pre-wrap;
     }
 
+    /* Circular clickable thumbnail for Contacts, Dining, Places */
+    .thumb-btn {
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      line-height: 0;
+    }
+    .thumb-btn:active {
+      transform: scale(0.95);
+    }
+
     .avatar-thumb {
       width: 52px;
       height: 52px;
@@ -189,16 +243,54 @@
       flex-shrink: 0;
       border: 2px solid #e6f2f5;
       background: #f0f4f8;
+      display: block;
     }
 
-    .place-thumb {
-      width: 100%;
-      height: 156px;
-      object-fit: cover;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: #f0f4f8;
-      display: block;
+    /* Full-size Photo Lightbox Modal */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox-backdrop.open { display: flex; }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 96vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .lightbox-content img {
+      max-width: 94vw;
+      max-height: 76vh;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #0f172a;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-caption {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .lightbox-close {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .photo-picker-row {
@@ -376,6 +468,11 @@
   </style>
 </head>
 <body>
+  <div id="splashScreen" class="splash-screen" aria-hidden="true">
+    <img src="icon-512.png" alt="Trip Companion logo" />
+    <div class="splash-title">Gulfport, FL Trip</div>
+  </div>
+
   <header>
     <div class="header-title">
       <h1>Gulfport, FL Trip</h1>
@@ -405,6 +502,15 @@
       <span class="nav-icon">&#x1F4CD;</span>Places
     </button>
   </nav>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightboxModal" onclick="closeLightbox(event)">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <button type="button" class="lightbox-close" onclick="closeLightbox()">Close</button>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="editorModal">
     <div class="modal">
@@ -440,7 +546,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwNPbbK51ykufjUAEM1276t6cvaZYl6yYp-Ygf2ppiWJ3V1t22U6ge8gHHRou2PJ-ew/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyJ3SIyW1ytvaEOjE3nUcz3WCdS3V7HlsVjqzRNtSNgBNSIsCS2kQ5o_VWH6GJlTkfK/exec";
     const STORAGE_KEY = "gulfport_trip_companion_v4";
     const SCHEMA_VERSION = 4;
 
@@ -570,11 +676,11 @@
       return "";
     }
 
-    function normalizeImageUrl(raw) {
+    function normalizeImageUrl(raw, size = "w600") {
       const s = String(raw ?? "").trim();
       if (!s) return "";
       const driveId = extractDriveId(s);
-      if (driveId) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w600`;
+      if (driveId) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=${size}`;
       if (/^(https?:\/\/|\.\/|data:image\/)/i.test(s)) return s;
       return "";
     }
@@ -667,12 +773,48 @@
       return `https://maps.google.com/?q=${encodeURIComponent(address)}`;
     }
 
+    /* Lightbox controls */
+    function openLightboxById(id) {
+      const item = (tripData[activeTab] || []).find(x => String(x.ID) === String(id));
+      if (!item || !item.ImageURL) return;
+      const fullUrl = normalizeImageUrl(item.ImageURL, "w1600");
+      const fallbackUrl = normalizeImageUrl(item.ImageURL, "w600");
+      if (!fullUrl) return;
+
+      const img = document.getElementById("lightboxImg");
+      img.onerror = () => {
+        if (img.src !== fallbackUrl && fallbackUrl) {
+          img.src = fallbackUrl;
+        }
+      };
+      img.src = fullUrl;
+      img.alt = item.Name || "";
+      document.getElementById("lightboxCaption").textContent = item.Name || "";
+      document.getElementById("lightboxModal").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxModal").classList.remove("open");
+      document.getElementById("lightboxImg").src = "";
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeLightbox();
+    });
+
     function switchTab(tab) {
       activeTab = tab;
       document.querySelectorAll("nav button").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
       render();
+    }
+
+    function renderThumbHtml(item, imgUrl) {
+      if (!imgUrl) return "";
+      return `<button type="button" class="thumb-btn" onclick="openLightboxById('${escapeHtml(item.ID)}')" aria-label="View full photo of ${escapeHtml(item.Name)}">
+        <img class="avatar-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.Name)}" loading="lazy" onerror="this.parentElement.style.display='none'" />
+      </button>`;
     }
 
     function render() {
@@ -685,7 +827,7 @@
       }
 
       container.innerHTML = items.map(item => {
-        const imgUrl = normalizeImageUrl(item.ImageURL);
+        const imgUrl = normalizeImageUrl(item.ImageURL, "w600");
         let html = `<div class="card"><div class="card-top"><div>`;
 
         if (activeTab === "Itinerary") {
@@ -695,26 +837,24 @@
           if (dateLabel) html += `<span class="badge">${escapeHtml(dateLabel)}</span>`;
           if (timeLabel) html += `<span class="badge">${escapeHtml(timeLabel)}</span>`;
         } else if (activeTab === "Contacts") {
-          if (imgUrl) {
-            html += `<div style="display:flex;align-items:center;gap:10px;">`;
-            html += `<img class="avatar-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.Name)}" loading="lazy" onerror="this.style.display='none'" />`;
-            html += `<div>`;
-          }
+          if (imgUrl) html += `<div class="card-header-flex">${renderThumbHtml(item, imgUrl)}<div>`;
           html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
           if (item.Role) html += `<span class="badge">${escapeHtml(item.Role)}</span>`;
           if (imgUrl) html += `</div></div>`;
         } else if (activeTab === "Restaurants") {
-          if (imgUrl) html += `<img class="place-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.Name)}" loading="lazy" onerror="this.style.display='none'" />`;
+          if (imgUrl) html += `<div class="card-header-flex">${renderThumbHtml(item, imgUrl)}<div>`;
           html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
           if (item.Cuisine) html += `<span class="badge">${escapeHtml(item.Cuisine)}</span>`;
           if (item.Price) html += `<span class="badge">${escapeHtml(item.Price)}</span>`;
           if (item.Reservation && item.Reservation.toLowerCase() !== "no") {
             html += `<span class="badge">Res: ${escapeHtml(item.Reservation)}</span>`;
           }
+          if (imgUrl) html += `</div></div>`;
         } else {
-          if (imgUrl) html += `<img class="place-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.Name)}" loading="lazy" onerror="this.style.display='none'" />`;
+          if (imgUrl) html += `<div class="card-header-flex">${renderThumbHtml(item, imgUrl)}<div>`;
           html += `<h3 class="card-title">${escapeHtml(item.Name)}</h3>`;
           if (item.Category) html += `<span class="badge">${escapeHtml(item.Category)}</span>`;
+          if (imgUrl) html += `</div></div>`;
         }
 
         html += `</div><button class="edit-btn" onclick="openEditor('${escapeHtml(item.ID)}')">Edit</button></div>`;
@@ -801,11 +941,11 @@
         if (activeTab === "Itinerary" && f === "Date") val = normalizeDateInput(val);
         if (activeTab === "Itinerary" && f === "Time") val = normalizeTimeDisplay(val);
         if (f === "ImageURL") {
-          const previewSrc = normalizeImageUrl(val);
+          const previewSrc = normalizeImageUrl(val, "w600");
           return `
             <div class="field">
               <label>Photo (from phone or URL)</label>
-              <input type="text" name="ImageURL" id="imageUrlInput" value="${escapeHtml(val)}" placeholder="Paste URL or pick a photo below" oninput="updatePhotoPreview()" />
+              <input type="text" name="ImageURL" id="imageUrlInput" value="${escapeHtml(val)}" placeholder="Paste Drive/image URL or pick a photo below" oninput="updatePhotoPreview()" />
               <div class="photo-picker-row">
                 <img id="photoPreview" class="photo-preview" src="${escapeHtml(previewSrc)}" alt="Preview" style="${previewSrc ? "" : "display:none;"}" onerror="this.style.display='none'" />
                 <button type="button" class="btn btn-secondary" style="flex:0 0 auto;padding:9px 12px;font-size:0.86rem;" onclick="document.getElementById('photoFileInput').click()">Choose Photo</button>
@@ -830,7 +970,7 @@
       const input = document.getElementById("imageUrlInput");
       const preview = document.getElementById("photoPreview");
       if (!input || !preview) return;
-      const url = normalizeImageUrl(input.value);
+      const url = normalizeImageUrl(input.value, "w600");
       if (url) {
         preview.src = url;
         preview.style.display = "block";
@@ -1000,6 +1140,16 @@
       };
       reader.readAsText(file);
     }
+
+    /* Dismiss splash screen after 1.5s while data loads behind it */
+    window.addEventListener("DOMContentLoaded", () => {
+      const splash = document.getElementById("splashScreen");
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 400);
+      }, 1500);
+    });
 
     try {
       tripData = loadLocalData();
