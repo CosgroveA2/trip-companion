@@ -440,15 +440,15 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwtAYIMVWRaftScMcsA5tRh4t6oQFvOwsHwUhvNjWhibPRX2jbOaOeQCrvwILQQO4hU/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyJ3SIyW1ytvaEOjE3nUcz3WCdS3V7HlsVjqzRNtSNgBNSIsCS2kQ5o_VWH6GJlTkfK/exec";
     const STORAGE_KEY = "gulfport_trip_companion_v4";
     const SCHEMA_VERSION = 4;
 
     const SCHEMAS = {
       Itinerary: ["Date", "Time", "Title", "Confirmation", "Location", "Notes"],
       Contacts: ["Name", "Role", "Phone", "Address", "ImageURL", "Notes"],
-      Restaurants: ["Name", "Cuisine", "Price", "Address", "Reservation", "ImageURL", "Notes"],
-      Places: ["Name", "Category", "Address", "Hours", "ImageURL", "Notes"]
+      Restaurants: ["Name", "Cuisine", "Price", "Phone", "Website", "Address", "Reservation", "ImageURL", "Notes"],
+      Places: ["Name", "Category", "Phone", "Website", "Address", "Hours", "ImageURL", "Notes"]
     };
 
     const SEED_DATA = {
@@ -462,8 +462,8 @@
         { ID: "1", Name: "Peninsula Bed & Cocktails", Role: "Lodging", Phone: "(727) 346-9800", Address: "2937 Beach Boulevard, Gulfport, FL 33707", ImageURL: "", Notes: "No front desk; access code sent via email 24h prior." }
       ],
       Restaurants: [
-        { ID: "1", Name: "Mademoiselle Paris", Cuisine: "French", Price: "$$", Address: "Gulfport, FL", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" },
-        { ID: "2", Name: "Sushi Rock Grill", Cuisine: "Sushi", Price: "$$", Address: "St. Petersburg / Gulfport area", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" }
+        { ID: "1", Name: "Mademoiselle Paris", Cuisine: "French", Price: "$$", Phone: "", Website: "", Address: "Gulfport, FL", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" },
+        { ID: "2", Name: "Sushi Rock Grill", Cuisine: "Sushi", Price: "$$", Phone: "", Website: "", Address: "St. Petersburg / Gulfport area", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" }
       ],
       Places: []
     };
@@ -577,6 +577,18 @@
       if (driveId) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w600`;
       if (/^(https?:\/\/|\.\/|data:image\/)/i.test(s)) return s;
       return "";
+    }
+
+    function safeWebsiteUrl(raw) {
+      const s = String(raw ?? "").trim();
+      if (!s) return "";
+      const withScheme = /^https?:\/\//i.test(s) ? s : `https://${s}`;
+      try {
+        const u = new URL(withScheme);
+        return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
+      } catch {
+        return "";
+      }
     }
 
     function normalizeRecord(tab, rawItem) {
@@ -714,9 +726,15 @@
           if (item.Phone) html += `<div class="meta-row"><span class="meta-label">Phone:</span><a class="action-link" href="tel:${encodeURIComponent(item.Phone)}">${escapeHtml(item.Phone)}</a></div>`;
           if (item.Address) html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
         } else if (activeTab === "Restaurants") {
+          if (item.Phone) html += `<div class="meta-row"><span class="meta-label">Phone:</span><a class="action-link" href="tel:${encodeURIComponent(item.Phone)}">${escapeHtml(item.Phone)}</a></div>`;
+          const webUrl = safeWebsiteUrl(item.Website);
+          if (webUrl) html += `<div class="meta-row"><span class="meta-label">Website:</span><a class="action-link" href="${escapeHtml(webUrl)}" target="_blank" rel="noopener">${escapeHtml(item.Website)}</a></div>`;
           if (item.Address) html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
         } else if (activeTab === "Places") {
           if (item.Hours) html += `<div class="meta-row"><span class="meta-label">Hours:</span>${escapeHtml(item.Hours)}</div>`;
+          if (item.Phone) html += `<div class="meta-row"><span class="meta-label">Phone:</span><a class="action-link" href="tel:${encodeURIComponent(item.Phone)}">${escapeHtml(item.Phone)}</a></div>`;
+          const webUrl = safeWebsiteUrl(item.Website);
+          if (webUrl) html += `<div class="meta-row"><span class="meta-label">Website:</span><a class="action-link" href="${escapeHtml(webUrl)}" target="_blank" rel="noopener">${escapeHtml(item.Website)}</a></div>`;
           if (item.Address) html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
         }
 
