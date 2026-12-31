@@ -1,4 +1,4 @@
-const CACHE_NAME = "trip-companion-v9";
+const CACHE_NAME = "trip-companion-v10";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-512.png"];
 
 self.addEventListener("install", e => {
