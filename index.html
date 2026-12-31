@@ -997,11 +997,13 @@
 
 
     function updateHeaderTripLabel() {
-      const t = getActiveTrip();
-      document.getElementById("activeTripName").textContent = t.Name;
-      document.getElementById("splashTitle").textContent = t.Name || "Trip Companion";
-      document.title = `${t.Name} — Trip Companion`;
-    }
+  const t = getActiveTrip();
+  const nameEl = document.getElementById("activeTripName");
+  const splashEl = document.getElementById("splashTitle");
+  if (nameEl) nameEl.textContent = t.Name;
+  if (splashEl) splashEl.textContent = t.Name || "Trip Companion";
+  document.title = `${t.Name} — Trip Companion`;
+}
 
 
     function loadLocalData() {
