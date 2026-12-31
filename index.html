@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gulfport, FL Trip Companion</title>
+  <title>Trip Companion</title>
   <meta name="theme-color" content="#0f4c5c" />
   <link rel="manifest" href="manifest.json" />
   <style>
@@ -20,7 +20,9 @@
       --shadow: 0 2px 8px rgba(15, 76, 92, 0.08);
     }
 
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
 
     body {
       margin: 0;
@@ -30,7 +32,8 @@
       padding-bottom: 84px;
     }
 
-    /* Splash Screen */
+
+    /* Splash Screen (2.5s) */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -45,15 +48,15 @@
       transition: opacity 0.35s ease;
     }
     .splash-screen img {
-      width: 168px;
-      height: 168px;
-      border-radius: 28px;
+      width: 176px;
+      height: 176px;
+      border-radius: 30px;
       object-fit: cover;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
     }
     .splash-screen .splash-title {
       color: #fff;
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 700;
       letter-spacing: 0.3px;
       opacity: 0.95;
@@ -63,13 +66,14 @@
       pointer-events: none;
     }
 
+
     header {
       position: sticky;
       top: 0;
       z-index: 20;
       background: var(--primary);
       color: #fff;
-      padding: 14px 16px 12px;
+      padding: 12px 14px 11px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
       display: flex;
       align-items: center;
@@ -77,12 +81,31 @@
       gap: 10px;
     }
 
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+
+    .header-title {
+      min-width: 0;
+    }
+
+
     .header-title h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
 
     .sync-status {
       font-size: 0.72rem;
@@ -90,11 +113,14 @@
       margin-top: 2px;
     }
 
+
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
+
 
     .icon-btn {
       background: rgba(255, 255, 255, 0.14);
@@ -110,9 +136,41 @@
       cursor: pointer;
     }
 
+
+    .trip-switcher-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      max-width: 190px;
+    }
+    .trip-switcher-btn:active { background: rgba(255, 255, 255, 0.26); }
+    .trip-switcher-btn img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .trip-switcher-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
     .icon-btn:active { background: rgba(255, 255, 255, 0.28); }
     .spinning { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
 
     main {
       padding: 14px 14px 20px;
@@ -120,12 +178,29 @@
       margin: 0 auto;
     }
 
+
+    .archived-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+
     .empty-state {
       text-align: center;
       padding: 40px 20px;
       color: var(--muted);
       font-size: 0.95rem;
     }
+
 
     .card {
       background: var(--card);
@@ -136,6 +211,7 @@
       border: 1px solid rgba(217, 226, 236, 0.7);
     }
 
+
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -143,11 +219,13 @@
       gap: 8px;
     }
 
+
     .card-header-flex {
       display: flex;
       align-items: center;
       gap: 11px;
     }
+
 
     .card-title {
       font-weight: 700;
@@ -155,6 +233,7 @@
       color: var(--primary);
       margin: 0 0 4px;
     }
+
 
     .badge {
       display: inline-block;
@@ -168,16 +247,26 @@
       margin-bottom: 4px;
     }
 
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+
     .edit-btn {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 8px;
       padding: 4px 9px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       cursor: pointer;
       flex-shrink: 0;
     }
+
 
     .meta-row {
       font-size: 0.88rem;
@@ -186,11 +275,13 @@
       line-height: 1.38;
     }
 
+
     .meta-label {
       font-weight: 600;
       color: var(--muted);
       margin-right: 4px;
     }
+
 
     .copy-pill {
       display: inline-block;
@@ -204,11 +295,13 @@
       cursor: pointer;
     }
 
+
     a.action-link {
       color: var(--primary-light);
       text-decoration: none;
       font-weight: 500;
     }
+
 
     .notes {
       font-size: 0.84rem;
@@ -219,6 +312,7 @@
       line-height: 1.4;
       white-space: pre-wrap;
     }
+
 
     /* Circular clickable thumbnail for Contacts, Dining, Places */
     .thumb-btn {
@@ -231,9 +325,8 @@
       display: inline-flex;
       line-height: 0;
     }
-    .thumb-btn:active {
-      transform: scale(0.95);
-    }
+    .thumb-btn:active { transform: scale(0.95); }
+
 
     .avatar-thumb {
       width: 52px;
@@ -245,6 +338,7 @@
       background: #f0f4f8;
       display: block;
     }
+
 
     /* Full-size Photo Lightbox Modal */
     .lightbox-backdrop {
@@ -258,6 +352,7 @@
       padding: 20px;
     }
     .lightbox-backdrop.open { display: flex; }
+
 
     .lightbox-content {
       position: relative;
@@ -293,12 +388,14 @@
       cursor: pointer;
     }
 
+
     .photo-picker-row {
       display: flex;
       gap: 10px;
       align-items: center;
       margin-top: 6px;
     }
+
 
     .photo-preview {
       width: 60px;
@@ -310,11 +407,13 @@
       flex-shrink: 0;
     }
 
+
     .upload-status {
       font-size: 0.78rem;
       color: var(--muted);
       margin-top: 4px;
     }
+
 
     .fab {
       position: fixed;
@@ -336,6 +435,7 @@
       justify-content: center;
     }
 
+
     nav {
       position: fixed;
       bottom: 0;
@@ -348,6 +448,7 @@
       height: 62px;
       z-index: 20;
     }
+
 
     nav button {
       background: transparent;
@@ -362,12 +463,15 @@
       cursor: pointer;
     }
 
+
     nav button.active {
       color: var(--primary);
       font-weight: 700;
     }
 
+
     nav .nav-icon { font-size: 1.2rem; }
+
 
     .modal-backdrop {
       position: fixed;
@@ -379,7 +483,9 @@
       justify-content: center;
     }
 
+
     .modal-backdrop.open { display: flex; }
+
 
     .modal {
       background: #fff;
@@ -391,11 +497,13 @@
       overflow-y: auto;
     }
 
+
     .modal h2 {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-size: 1.1rem;
       color: var(--primary);
     }
+
 
     .field { margin-bottom: 12px; }
     .field label {
@@ -406,22 +514,93 @@
       margin-bottom: 4px;
     }
 
-    .field input, .field textarea {
+
+    .field input, .field textarea, .field select {
       width: 100%;
       padding: 10px 11px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 0.95rem;
       font-family: inherit;
+      background: #fff;
     }
 
+
     .field textarea { min-height: 76px; resize: vertical; }
+
+
+    .trip-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .trip-row.active-trip {
+      border-color: var(--primary);
+      background: #e6f2f5;
+    }
+    .trip-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .trip-row-name {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.98rem;
+    }
+    .trip-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mini-btn.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+
+    .new-trip-row {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .new-trip-row input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
 
     .modal-actions {
       display: flex;
       gap: 10px;
       margin-top: 14px;
     }
+
 
     .btn {
       flex: 1;
@@ -433,9 +612,11 @@
       cursor: pointer;
     }
 
+
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: #edf2f7; color: var(--text); }
     .btn-danger { background: #fee2e2; color: #b91c1c; flex: 0 0 auto; }
+
 
     .settings-box {
       background: #f8fafc;
@@ -447,6 +628,7 @@
       word-break: break-all;
       margin-bottom: 12px;
     }
+
 
     .toast {
       position: fixed;
@@ -464,29 +646,39 @@
       transition: opacity 0.2s ease;
     }
 
+
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div id="splashScreen" class="splash-screen" aria-hidden="true">
     <img src="icon-512.png" alt="Trip Companion logo" />
-    <div class="splash-title">Gulfport, FL Trip</div>
+    <div class="splash-title" id="splashTitle">Trip Companion</div>
   </div>
 
+
   <header>
-    <div class="header-title">
-      <h1>Gulfport, FL Trip</h1>
-      <div class="sync-status" id="syncStatus">Loading cache...</div>
+    <div class="header-left">
+      <div class="header-title">
+        <div class="sync-status" id="syncStatus">Loading cache...</div>
+      </div>
     </div>
     <div class="header-actions">
+      <button type="button" class="trip-switcher-btn" onclick="openTripsModal()" title="Switch or manage trips">
+        <img src="icon-512.png" alt="Trips" />
+        <span class="trip-switcher-name" id="activeTripName">Trips</span>
+      </button>
       <button class="icon-btn" id="syncBtn" title="Sync with Google Sheet" onclick="fetchFromSheet(true)">&#x1F504;</button>
       <button class="icon-btn" title="Settings & Backup" onclick="openSettings()">&#x2699;&#xFE0F;</button>
     </div>
   </header>
 
+
   <main id="content"></main>
 
+
   <button class="fab" title="Add Item" onclick="openEditor(null)">+</button>
+
 
   <nav>
     <button data-tab="Itinerary" class="active" onclick="switchTab('Itinerary')">
@@ -503,14 +695,52 @@
     </button>
   </nav>
 
+
+  <!-- Trips Modal -->
+  <div class="modal-backdrop" id="tripsModal" onclick="if(event.target===this) closeTripsModal()">
+    <div class="modal">
+      <h2>Manage Trips</h2>
+      <div class="new-trip-row">
+        <input type="text" id="newTripNameInput" placeholder="New trip name (e.g., Mexico 2027)" />
+        <button type="button" class="btn btn-primary" style="flex:0 0 auto;padding:9px 14px;" onclick="createNewTrip()">+ Add</button>
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="showArchivedToggle" onchange="renderTripsModal()" />
+        Show archived trips
+      </label>
+      <div id="tripsList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeTripsModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- Lightbox Modal -->
-  <div class="lightbox-backdrop" id="lightboxModal" onclick="closeLightbox(event)">
+  <div class="lightbox-backdrop" id="lightboxModal" onclick="closeLightbox()">
     <div class="lightbox-content" onclick="event.stopPropagation()">
       <img id="lightboxImg" src="" alt="" />
       <div class="lightbox-caption" id="lightboxCaption"></div>
       <button type="button" class="lightbox-close" onclick="closeLightbox()">Close</button>
     </div>
   </div>
+
+
+  <!-- Copy Item Modal -->
+  <div class="modal-backdrop" id="copyModal" onclick="if(event.target===this) closeCopyModal()">
+    <div class="modal">
+      <h2>Copy Item to Another Trip</h2>
+      <div class="field">
+        <label>Destination Trip</label>
+        <select id="copyTargetTrip"></select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeCopyModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="confirmCopyItem()">Copy Item</button>
+      </div>
+    </div>
+  </div>
+
 
   <div class="modal-backdrop" id="editorModal">
     <div class="modal">
@@ -525,6 +755,7 @@
       </form>
     </div>
   </div>
+
 
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
@@ -543,12 +774,18 @@
     </div>
   </div>
 
+
   <div class="toast" id="toast"></div>
 
+
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwNPbbK51ykufjUAEM1276t6cvaZYl6yYp-Ygf2ppiWJ3V1t22U6ge8gHHRou2PJ-ew/exec";
-    const STORAGE_KEY = "gulfport_trip_companion_v4";
-    const SCHEMA_VERSION = 4;
+    const API_URL = "https://script.google.com/macros/s/AKfycbyfZQbhyeqbfUCmzabvkNCUsRezfjIiWOVrbSAeWpRkJw-ShO8AiyCUC_EF8caB-VOs/exec ";
+    const STORAGE_KEY = "trip_companion_data_v5";
+    const LAST_TRIP_KEY = "trip_companion_last_trip_id";
+    const SCHEMA_VERSION = 5;
+    const DEFAULT_TRIP_ID = "gulfport-2027";
+    const DATA_TABS = ["Itinerary", "Contacts", "Restaurants", "Places"];
+
 
     const SCHEMAS = {
       Itinerary: ["Date", "Time", "Title", "Confirmation", "Location", "Notes"],
@@ -557,29 +794,26 @@
       Places: ["Name", "Category", "Phone", "Website", "Address", "Hours", "ImageURL", "Notes"]
     };
 
+
     const SEED_DATA = {
-      Itinerary: [
-        { ID: "1", Date: "2027-01-26", Time: "08:40 AM – 11:41 AM", Title: "Delta Flight 1897: DTW to TPA", Confirmation: "GQXB3R", Location: "DTW to TPA", Notes: "Delta Main Classic (N). Keith G. Orr (Seat 22C), Martin H. Contreras (Seat 22D)" },
-        { ID: "2", Date: "2027-01-26", Time: "03:00 PM", Title: "Check-In: Peninsula Bed & Cocktails", Confirmation: "73618149895842", Location: "2937 Beach Boulevard, Gulfport, FL 33707", Notes: "Deluxe Queen Room (Non Smoking), 2 adults. No front desk; complete online registration before arrival. Access code emailed within 24h prior." },
-        { ID: "3", Date: "2027-01-29", Time: "11:00 AM", Title: "Check-Out: Peninsula Bed & Cocktails", Confirmation: "73618149895842", Location: "2937 Beach Boulevard, Gulfport, FL 33707", Notes: "Check-out time is 11:00 AM." },
-        { ID: "4", Date: "2027-01-29", Time: "06:16 PM – 09:00 PM", Title: "Delta Flight 1243: TPA to DTW", Confirmation: "GQXB3R", Location: "TPA to DTW", Notes: "Delta Comfort Classic (S). Keith G. Orr (Seat 12C), Martin H. Contreras (Seat 12D)" }
+      trips: [
+        { TripID: DEFAULT_TRIP_ID, Name: "Gulfport, FL", Status: "active", CreatedAt: "2026-12-01T00:00:00.000Z" }
       ],
-      Contacts: [
-        { ID: "1", Name: "Peninsula Bed & Cocktails", Role: "Lodging", Phone: "(727) 346-9800", Address: "2937 Beach Boulevard, Gulfport, FL 33707", ImageURL: "", Notes: "No front desk; access code sent via email 24h prior." }
-      ],
-      Restaurants: [
-        { ID: "1", Name: "Mademoiselle Paris", Cuisine: "French", Price: "$$", Phone: "", Website: "", Address: "Gulfport, FL", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" },
-        { ID: "2", Name: "Sushi Rock Grill", Cuisine: "Sushi", Price: "$$", Phone: "", Website: "", Address: "St. Petersburg / Gulfport area", Reservation: "No", ImageURL: "", Notes: "Visited previously in March 2026" }
-      ],
+      Itinerary: [],
+      Contacts: [],
+      Restaurants: [],
       Places: []
     };
+
 
     const EPOCH_1899_RE = /(?:Sat\s+Dec\s+30\s+1899|1899-12-30)/i;
     const TZ_SUFFIX_RE = /\s*(?:GMT[+-]\d{4}|UTC[+-]\d{1,2})\s*(?:\([^)]*\))?$/i;
 
+
     function isEpoch1899(val) {
       return EPOCH_1899_RE.test(String(val ?? "").trim());
     }
+
 
     function parseIsoDateParts(str) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
@@ -587,31 +821,25 @@
       return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     }
 
+
     function formatDateShort(dateObj) {
       if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return "";
-      return dateObj.toLocaleDateString(undefined, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-      });
+      return dateObj.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     }
+
 
     function toIsoDate(dateObj) {
       if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return "";
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
     }
+
 
     function formatClock(hours, minutes) {
       const h = Number(hours);
       const min = String(Number(minutes)).padStart(2, "0");
-      const suffix = h >= 12 ? "PM" : "AM";
-      const h12 = h % 12 === 0 ? 12 : h % 12;
-      return `${h12}:${min} ${suffix}`;
+      return `${h % 12 === 0 ? 12 : h % 12}:${min} ${h >= 12 ? "PM" : "AM"}`;
     }
+
 
     function normalizeDateDisplay(raw) {
       const s = String(raw ?? "").trim();
@@ -629,6 +857,7 @@
       return cleaned;
     }
 
+
     function normalizeDateInput(raw) {
       const s = String(raw ?? "").trim();
       if (!s || isEpoch1899(s)) return "";
@@ -644,6 +873,7 @@
       }
       return s;
     }
+
 
     function normalizeTimeDisplay(raw) {
       const s = String(raw ?? "").trim();
@@ -662,9 +892,9 @@
         if (h >= 0 && h <= 23 && m >= 0 && m <= 59) return formatClock(h, m);
       }
       const cleaned = s.replace(TZ_SUFFIX_RE, "").trim();
-      if (isEpoch1899(cleaned)) return "";
-      return cleaned;
+      return isEpoch1899(cleaned) ? "" : cleaned;
     }
+
 
     function extractDriveId(url) {
       const s = String(url ?? "").trim();
@@ -676,6 +906,7 @@
       return "";
     }
 
+
     function normalizeImageUrl(raw, size = "w600") {
       const s = String(raw ?? "").trim();
       if (!s) return "";
@@ -684,6 +915,7 @@
       if (/^(https?:\/\/|\.\/|data:image\/)/i.test(s)) return s;
       return "";
     }
+
 
     function safeWebsiteUrl(raw) {
       const s = String(raw ?? "").trim();
@@ -697,9 +929,11 @@
       }
     }
 
+
     function normalizeRecord(tab, rawItem) {
       const item = Object.assign({}, rawItem);
       const rawSnapshot = Object.assign({}, rawItem);
+      if (!item.TripID) item.TripID = DEFAULT_TRIP_ID;
       if (tab === "Itinerary") {
         if (isEpoch1899(item.Date) && !item.Time) item.Time = normalizeTimeDisplay(item.Date);
         item.Date = normalizeDateDisplay(item.Date);
@@ -709,38 +943,85 @@
       return item;
     }
 
+
     function normalizeDataset(dataset) {
-      const out = {};
-      ["Itinerary", "Contacts", "Restaurants", "Places"].forEach(tab => {
+      const trips = Array.isArray(dataset.trips) && dataset.trips.length > 0
+        ? dataset.trips.map(t => ({
+            TripID: String(t.TripID || DEFAULT_TRIP_ID),
+            Name: String(t.Name || "Untitled Trip"),
+            Status: String(t.Status || "active"),
+            CreatedAt: String(t.CreatedAt || "")
+          }))
+        : SEED_DATA.trips.slice();
+
+
+      const out = { trips };
+      DATA_TABS.forEach(tab => {
         const list = Array.isArray(dataset[tab]) ? dataset[tab] : [];
         out[tab] = list.map(row => normalizeRecord(tab, row));
       });
       return out;
     }
 
+
     let activeTab = "Itinerary";
     let editingId = null;
+    let copyingItemId = null;
     let tripData = loadLocalData();
+    let activeTripId = resolveInitialTripId();
+
 
     document.getElementById("apiUrlDisplay").textContent = API_URL;
+
+
+    function resolveInitialTripId() {
+      const saved = localStorage.getItem(LAST_TRIP_KEY);
+      if (saved && tripData.trips.some(t => t.TripID === saved)) return saved;
+      const firstActive = tripData.trips.find(t => t.Status !== "archived");
+      if (firstActive) return firstActive.TripID;
+      return tripData.trips[0] ? tripData.trips[0].TripID : DEFAULT_TRIP_ID;
+    }
+
+
+    function getActiveTrip() {
+      return tripData.trips.find(t => t.TripID === activeTripId) || tripData.trips[0] || { TripID: DEFAULT_TRIP_ID, Name: "Trip Companion", Status: "active" };
+    }
+
+
+    function setActiveTrip(tripId) {
+      activeTripId = tripId;
+      localStorage.setItem(LAST_TRIP_KEY, tripId);
+      updateHeaderTripLabel();
+      render();
+    }
+
+
+    function updateHeaderTripLabel() {
+      const t = getActiveTrip();
+      document.getElementById("activeTripName").textContent = t.Name;
+      document.getElementById("splashTitle").textContent = t.Name || "Trip Companion";
+      document.title = `${t.Name} — Trip Companion`;
+    }
+
 
     function loadLocalData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const payload = parsed && parsed.data ? parsed.data : parsed;
-          return normalizeDataset(payload);
+          return normalizeDataset(parsed && parsed.data ? parsed.data : parsed);
         }
       } catch (e) {}
       return normalizeDataset(JSON.parse(JSON.stringify(SEED_DATA)));
     }
+
 
     function saveLocalData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: tripData }));
       } catch (e) {}
     }
+
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -749,9 +1030,11 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
+
     function setStatus(text) {
       document.getElementById("syncStatus").textContent = text;
     }
+
 
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -761,17 +1044,16 @@
       }
     }
 
+
     function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
+
 
     function mapsLink(address) {
       return `https://maps.google.com/?q=${encodeURIComponent(address)}`;
     }
+
 
     /* Lightbox controls */
     function openLightboxById(id) {
@@ -780,27 +1062,183 @@
       const fullUrl = normalizeImageUrl(item.ImageURL, "w1600");
       const fallbackUrl = normalizeImageUrl(item.ImageURL, "w600");
       if (!fullUrl) return;
-
       const img = document.getElementById("lightboxImg");
-      img.onerror = () => {
-        if (img.src !== fallbackUrl && fallbackUrl) {
-          img.src = fallbackUrl;
-        }
-      };
+      img.onerror = () => { if (img.src !== fallbackUrl && fallbackUrl) img.src = fallbackUrl; };
       img.src = fullUrl;
       img.alt = item.Name || "";
       document.getElementById("lightboxCaption").textContent = item.Name || "";
       document.getElementById("lightboxModal").classList.add("open");
     }
 
+
     function closeLightbox() {
       document.getElementById("lightboxModal").classList.remove("open");
       document.getElementById("lightboxImg").src = "";
     }
 
+
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") closeLightbox();
     });
+
+
+    /* Trips Management */
+    function openTripsModal() {
+      renderTripsModal();
+      document.getElementById("tripsModal").classList.add("open");
+    }
+    function closeTripsModal() {
+      document.getElementById("tripsModal").classList.remove("open");
+    }
+
+
+    function renderTripsModal() {
+      const showArchived = document.getElementById("showArchivedToggle").checked;
+      const list = tripData.trips.filter(t => showArchived || t.Status !== "archived");
+      const container = document.getElementById("tripsList");
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="padding:18px 8px;">No trips to show.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(t => {
+        const isCurrent = t.TripID === activeTripId;
+        const isArch = t.Status === "archived";
+        return `
+          <div class="trip-row ${isCurrent ? "active-trip" : ""}">
+            <div class="trip-row-top">
+              <span class="trip-row-name">${escapeHtml(t.Name)} ${isArch ? '<span class="badge" style="background:#fef3c7;color:#92400e;">Archived</span>' : ""}</span>
+              ${isCurrent ? '<span class="badge">Active</span>' : ""}
+            </div>
+            <div class="trip-row-actions">
+              <button type="button" class="mini-btn primary" onclick="setActiveTrip('${escapeHtml(t.TripID)}'); closeTripsModal();">Open</button>
+              <button type="button" class="mini-btn" onclick="promptRenameTrip('${escapeHtml(t.TripID)}')">Rename</button>
+              <button type="button" class="mini-btn" onclick="cloneTripPrompt('${escapeHtml(t.TripID)}')">Duplicate</button>
+              ${isArch
+                ? `<button type="button" class="mini-btn" onclick="toggleArchiveTrip('${escapeHtml(t.TripID)}', false)">Restore</button>`
+                : `<button type="button" class="mini-btn" onclick="toggleArchiveTrip('${escapeHtml(t.TripID)}', true)">Archive</button>`}
+              <button type="button" class="mini-btn danger" onclick="confirmDeleteTrip('${escapeHtml(t.TripID)}')">Delete</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+
+    async function createNewTrip() {
+      const input = document.getElementById("newTripNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+      const trip = { TripID: "trip-" + Date.now(), Name: name, Status: "active", CreatedAt: new Date().toISOString() };
+      tripData.trips.push(trip);
+      input.value = "";
+      setActiveTrip(trip.TripID);
+      saveLocalData();
+      renderTripsModal();
+      showToast("Trip created!");
+      await postAction({ action: "createTrip", trip });
+    }
+
+
+    async function promptRenameTrip(tripId) {
+      const trip = tripData.trips.find(t => t.TripID === tripId);
+      if (!trip) return;
+      const newName = prompt("Rename trip:", trip.Name);
+      if (!newName || !newName.trim()) return;
+      trip.Name = newName.trim();
+      saveLocalData();
+      updateHeaderTripLabel();
+      renderTripsModal();
+      await postAction({ action: "renameTrip", tripId, name: trip.Name });
+    }
+
+
+    async function toggleArchiveTrip(tripId, archive) {
+      const trip = tripData.trips.find(t => t.TripID === tripId);
+      if (!trip) return;
+      trip.Status = archive ? "archived" : "active";
+      saveLocalData();
+      renderTripsModal();
+      render();
+      showToast(archive ? "Trip archived" : "Trip restored");
+      await postAction({ action: archive ? "archiveTrip" : "restoreTrip", tripId });
+    }
+
+
+    async function cloneTripPrompt(sourceTripId) {
+      const source = tripData.trips.find(t => t.TripID === sourceTripId);
+      if (!source) return;
+      const newName = prompt("Name for the duplicated trip:", source.Name + " (Copy)");
+      if (!newName || !newName.trim()) return;
+      const includeItinerary = confirm("Include Itinerary items too?\nOK = Copy all tabs\nCancel = Copy Contacts, Dining & Places only");
+      setStatus("Duplicating trip...");
+      const res = await postAction({
+        action: "cloneTrip",
+        sourceTripId,
+        newName: newName.trim(),
+        includeItinerary
+      });
+      if (res && res.ok && res.trip) {
+        await fetchFromSheet(false);
+        setActiveTrip(res.trip.TripID);
+        renderTripsModal();
+        showToast("Trip duplicated!");
+      } else {
+        showToast("Could not duplicate offline");
+      }
+    }
+
+
+    async function confirmDeleteTrip(tripId) {
+      const trip = tripData.trips.find(t => t.TripID === tripId);
+      if (!trip) return;
+      if (!confirm(`Permanently delete "${trip.Name}" and all of its items?`)) return;
+      tripData.trips = tripData.trips.filter(t => t.TripID !== tripId);
+      DATA_TABS.forEach(tab => {
+        tripData[tab] = (tripData[tab] || []).filter(r => String(r.TripID) !== tripId);
+      });
+      if (tripData.trips.length === 0) {
+        tripData.trips.push({ TripID: DEFAULT_TRIP_ID, Name: "My Trip", Status: "active", CreatedAt: new Date().toISOString() });
+      }
+      if (activeTripId === tripId) {
+        setActiveTrip(resolveInitialTripId());
+      }
+      saveLocalData();
+      renderTripsModal();
+      render();
+      showToast("Trip deleted");
+      await postAction({ action: "deleteTrip", tripId });
+    }
+
+
+    /* Copy single item to another trip */
+    function openCopyModal(itemId) {
+      copyingItemId = itemId;
+      const targets = tripData.trips.filter(t => t.TripID !== activeTripId);
+      if (targets.length === 0) {
+        showToast("Create another trip first");
+        return;
+      }
+      const sel = document.getElementById("copyTargetTrip");
+      sel.innerHTML = targets.map(t => `<option value="${escapeHtml(t.TripID)}">${escapeHtml(t.Name)}${t.Status === "archived" ? " (Archived)" : ""}</option>`).join("");
+      document.getElementById("copyModal").classList.add("open");
+    }
+    function closeCopyModal() {
+      document.getElementById("copyModal").classList.remove("open");
+      copyingItemId = null;
+    }
+    async function confirmCopyItem() {
+      if (!copyingItemId) return;
+      const targetTripId = document.getElementById("copyTargetTrip").value;
+      const sourceItem = (tripData[activeTab] || []).find(x => String(x.ID) === String(copyingItemId));
+      if (!sourceItem || !targetTripId) return;
+      const copy = Object.assign({}, sourceItem, { ID: String(Date.now()), TripID: targetTripId });
+      delete copy._raw;
+      tripData[activeTab].push(normalizeRecord(activeTab, copy));
+      saveLocalData();
+      closeCopyModal();
+      showToast("Item copied!");
+      await postAction({ tab: activeTab, action: "add", item: copy });
+    }
+
 
     function switchTab(tab) {
       activeTab = tab;
@@ -810,6 +1248,7 @@
       render();
     }
 
+
     function renderThumbHtml(item, imgUrl) {
       if (!imgUrl) return "";
       return `<button type="button" class="thumb-btn" onclick="openLightboxById('${escapeHtml(item.ID)}')" aria-label="View full photo of ${escapeHtml(item.Name)}">
@@ -817,18 +1256,32 @@
       </button>`;
     }
 
+
     function render() {
       const container = document.getElementById("content");
-      const items = tripData[activeTab] || [];
+      const activeTrip = getActiveTrip();
+      const items = (tripData[activeTab] || []).filter(r => String(r.TripID || DEFAULT_TRIP_ID) === String(activeTripId));
+
+
+      let banner = "";
+      if (activeTrip.Status === "archived") {
+        banner = `<div class="archived-banner">
+          <span>Viewing archived trip</span>
+          <button type="button" class="mini-btn" onclick="toggleArchiveTrip('${escapeHtml(activeTrip.TripID)}', false)">Restore</button>
+        </div>`;
+      }
+
 
       if (items.length === 0) {
-        container.innerHTML = `<div class="empty-state">No ${activeTab.toLowerCase()} yet.<br/>Tap <strong>+</strong> to add one.</div>`;
+        container.innerHTML = `${banner}<div class="empty-state">No ${activeTab.toLowerCase()} for <strong>${escapeHtml(activeTrip.Name)}</strong> yet.<br/>Tap <strong>+</strong> to add one.</div>`;
         return;
       }
 
-      container.innerHTML = items.map(item => {
+
+      container.innerHTML = banner + items.map(item => {
         const imgUrl = normalizeImageUrl(item.ImageURL, "w600");
         let html = `<div class="card"><div class="card-top"><div>`;
+
 
         if (activeTab === "Itinerary") {
           const dateLabel = normalizeDateDisplay(item.Date);
@@ -857,7 +1310,12 @@
           if (imgUrl) html += `</div></div>`;
         }
 
-        html += `</div><button class="edit-btn" onclick="openEditor('${escapeHtml(item.ID)}')">Edit</button></div>`;
+
+        html += `</div><div class="card-actions">
+          <button class="edit-btn" onclick="openEditor('${escapeHtml(item.ID)}')">Edit</button>
+          ${tripData.trips.length > 1 ? `<button class="edit-btn" onclick="openCopyModal('${escapeHtml(item.ID)}')">Copy</button>` : ""}
+        </div></div>`;
+
 
         if (activeTab === "Itinerary") {
           if (item.Confirmation) html += `<div class="meta-row"><span class="meta-label">Conf #:</span><span class="copy-pill" onclick="copyText('${escapeHtml(item.Confirmation)}')">${escapeHtml(item.Confirmation)}</span></div>`;
@@ -878,11 +1336,13 @@
           if (item.Address) html += `<div class="meta-row"><span class="meta-label">Address:</span><a class="action-link" href="${mapsLink(item.Address)}" target="_blank" rel="noopener">${escapeHtml(item.Address)}</a></div>`;
         }
 
+
         if (item.Notes) html += `<div class="notes">${escapeHtml(item.Notes)}</div>`;
         html += `</div>`;
         return html;
       }).join("");
     }
+
 
     async function fetchFromSheet(manual = false) {
       const btn = document.getElementById("syncBtn");
@@ -892,11 +1352,10 @@
         const res = await fetch(API_URL, { method: "GET" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const remote = await res.json();
-        const normalized = normalizeDataset(remote);
-        ["Itinerary", "Contacts", "Restaurants", "Places"].forEach(tab => {
-          if (Array.isArray(remote[tab])) tripData[tab] = normalized[tab];
-        });
+        tripData = normalizeDataset(remote);
+        activeTripId = resolveInitialTripId();
         saveLocalData();
+        updateHeaderTripLabel();
         render();
         const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         setStatus(`Synced at ${t}`);
@@ -909,13 +1368,14 @@
       }
     }
 
-    async function postToSheet(tab, action, item) {
+
+    async function postAction(payload) {
       setStatus("Saving...");
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ tab, action, item })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -928,13 +1388,16 @@
       }
     }
 
+
     function openEditor(id) {
       editingId = id;
       const fields = SCHEMAS[activeTab];
       const existing = id ? (tripData[activeTab] || []).find(x => String(x.ID) === String(id)) : null;
 
+
       document.getElementById("editorTitle").textContent = existing ? `Edit ${activeTab}` : `Add ${activeTab}`;
       document.getElementById("deleteBtn").style.display = existing ? "inline-block" : "none";
+
 
       document.getElementById("editorFields").innerHTML = fields.map(f => {
         let val = existing ? (existing[f] ?? "") : "";
@@ -958,26 +1421,26 @@
         return `<div class="field"><label>${f}</label><input type="text" name="${f}" value="${escapeHtml(val)}" /></div>`;
       }).join("");
 
+
       document.getElementById("editorModal").classList.add("open");
     }
+
 
     function closeEditor() {
       document.getElementById("editorModal").classList.remove("open");
       editingId = null;
     }
 
+
     function updatePhotoPreview() {
       const input = document.getElementById("imageUrlInput");
       const preview = document.getElementById("photoPreview");
       if (!input || !preview) return;
       const url = normalizeImageUrl(input.value, "w600");
-      if (url) {
-        preview.src = url;
-        preview.style.display = "block";
-      } else {
-        preview.style.display = "none";
-      }
+      if (url) { preview.src = url; preview.style.display = "block"; }
+      else { preview.style.display = "none"; }
     }
+
 
     function compressImageToDataUrl(file, maxDim = 600, quality = 0.78) {
       return new Promise((resolve, reject) => {
@@ -987,20 +1450,13 @@
           const img = new Image();
           img.onerror = reject;
           img.onload = () => {
-            let w = img.width;
-            let h = img.height;
+            let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
-              if (w >= h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
             }
             const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
+            canvas.width = w; canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
@@ -1009,6 +1465,7 @@
         reader.readAsDataURL(file);
       });
     }
+
 
     async function handlePhotoSelected(event) {
       const file = event.target.files && event.target.files[0];
@@ -1019,30 +1476,18 @@
       try {
         if (statusEl) statusEl.textContent = "Resizing photo...";
         const dataUrl = await compressImageToDataUrl(file, 600, 0.78);
-        if (previewEl) {
-          previewEl.src = dataUrl;
-          previewEl.style.display = "block";
-        }
+        if (previewEl) { previewEl.src = dataUrl; previewEl.style.display = "block"; }
         const base64Data = dataUrl.split(",")[1] || "";
         const baseName = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
         if (statusEl) statusEl.textContent = "Uploading to Google Drive...";
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "uploadImage",
-            fileName: baseName,
-            mimeType: "image/jpeg",
-            base64Data
-          })
+          body: JSON.stringify({ action: "uploadImage", fileName: baseName, mimeType: "image/jpeg", base64Data })
         });
         const rawText = await res.text();
         let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {
-          throw new Error("Non-JSON response: " + rawText.slice(0, 120));
-        }
+        try { data = JSON.parse(rawText); } catch (_) { throw new Error("Non-JSON response: " + rawText.slice(0, 120)); }
         if (data && data.ok && data.imageUrl) {
           if (inputEl) inputEl.value = data.imageUrl;
           if (statusEl) statusEl.textContent = "Uploaded to Drive! Tap Save to keep.";
@@ -1051,13 +1496,12 @@
           throw new Error((data && data.error) || "Upload rejected");
         }
       } catch (err) {
-        if (statusEl) {
-          statusEl.textContent = "Upload failed: " + (err && err.message ? err.message : String(err));
-        }
+        if (statusEl) statusEl.textContent = "Upload failed: " + (err && err.message ? err.message : String(err));
       } finally {
         event.target.value = "";
       }
     }
+
 
     async function saveItem(e) {
       e.preventDefault();
@@ -1066,10 +1510,10 @@
       const existing = editingId ? list.find(x => String(x.ID) === String(editingId)) : null;
       const rawPrev = (existing && existing._raw) ? existing._raw : {};
 
-      const item = { ID: editingId || String(Date.now()) };
-      SCHEMAS[activeTab].forEach(f => {
-        item[f] = (formData.get(f) || "").trim();
-      });
+
+      const item = { ID: editingId || String(Date.now()), TripID: existing ? existing.TripID : activeTripId };
+      SCHEMAS[activeTab].forEach(f => { item[f] = (formData.get(f) || "").trim(); });
+
 
       const payloadItem = Object.assign({}, item);
       if (activeTab === "Itinerary") {
@@ -1077,8 +1521,10 @@
         if (existing && item.Time === normalizeTimeDisplay(existing.Time) && rawPrev.Time !== undefined) payloadItem.Time = rawPrev.Time;
       }
 
+
       const normalizedItem = normalizeRecord(activeTab, item);
       normalizedItem._raw = Object.assign({}, rawPrev, payloadItem);
+
 
       let action = "add";
       if (editingId) {
@@ -1089,12 +1535,14 @@
         list.push(normalizedItem);
       }
 
+
       saveLocalData();
       render();
       closeEditor();
       showToast(action === "add" ? "Added!" : "Updated!");
-      await postToSheet(activeTab, action, payloadItem);
+      await postAction({ tab: activeTab, action, item: payloadItem });
     }
+
 
     async function deleteCurrentItem() {
       if (!editingId) return;
@@ -1105,21 +1553,24 @@
       render();
       closeEditor();
       showToast("Deleted");
-      await postToSheet(activeTab, "delete", item);
+      await postAction({ tab: activeTab, action: "delete", item });
     }
+
 
     function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+
 
     function exportJSON() {
       const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, data: tripData }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "gulfport-trip-backup.json";
+      a.download = "trip-companion-backup.json";
       a.click();
       URL.revokeObjectURL(url);
     }
+
 
     function importJSON(event) {
       const file = event.target.files[0];
@@ -1128,9 +1579,10 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          const payload = parsed && parsed.data ? parsed.data : parsed;
-          tripData = normalizeDataset(payload);
+          tripData = normalizeDataset(parsed && parsed.data ? parsed.data : parsed);
+          activeTripId = resolveInitialTripId();
           saveLocalData();
+          updateHeaderTripLabel();
           render();
           closeSettings();
           showToast("Backup imported!");
@@ -1141,26 +1593,31 @@
       reader.readAsText(file);
     }
 
-    /* Dismiss splash screen after 1.5s while data loads behind it */
+
+    /* Dismiss splash screen after 2.5s while data loads behind it */
     window.addEventListener("DOMContentLoaded", () => {
       const splash = document.getElementById("splashScreen");
       if (!splash) return;
       setTimeout(() => {
         splash.classList.add("hide");
         setTimeout(() => splash.remove(), 400);
-      }, 1500);
+      }, 2500);
     });
 
+
     try {
-      tripData = loadLocalData();
+      updateHeaderTripLabel();
       render();
       setStatus("Cached (offline ready)");
     } catch (e) {
       tripData = normalizeDataset(JSON.parse(JSON.stringify(SEED_DATA)));
+      activeTripId = resolveInitialTripId();
+      updateHeaderTripLabel();
       render();
       setStatus("Seed data (cache reset)");
     }
     fetchFromSheet(false).catch(() => setStatus("Offline cache"));
+
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
