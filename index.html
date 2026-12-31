@@ -1361,7 +1361,7 @@
         setStatus(`Synced at ${t}`);
         if (manual) showToast("Synced with Google Sheet");
       } catch (err) {
-        setStatus("Offline cache");
+        setStatus("Err: " + (err && err.message ? err.message : String(err)));
         if (manual) showToast("Offline — showing saved copy");
       } finally {
         btn.classList.remove("spinning");
